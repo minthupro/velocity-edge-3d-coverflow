@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            color: #e94560;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .mode-btn {
+            padding: 10px 25px;
+            border: 2px solid #e94560;
+            background: transparent;
+            color: #e94560;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .mode-btn:hover {
+            background: rgba(233, 69, 96, 0.2);
+        }
+
+        .mode-btn.active {
+            background: #e94560;
+            color: #fff;
+        }
+
+        .timer-display {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 40px 60px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .time {
+            font-size: 5rem;
+            font-weight: 300;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 5px;
+            text-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+        }
+
+        .time-input {
+            display: none;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .time-input.show {
+            display: flex;
+        }
+
+        .time-input input {
+            width: 80px;
+            padding: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid rgba(233, 69, 96, 0.5);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-family: 'Courier New', monospace;
+        }
+
+        .time-input input:focus {
+            outline: none;
+            border-color: #e94560;
+            box-shadow: 0 0 15px rgba(233, 69, 96, 0.3);
+        }
+
+        .time-input label {
+            font-size: 0.8rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .time-input span {
+            font-size: 2rem;
+            color: #e94560;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: #fff;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 184, 148, 0.4);
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%);
+            color: #fff;
+        }
+
+        .btn-pause:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(253, 203, 110, 0.4);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #636e72 0%, #2d3436 100%);
+            color: #fff;
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(99, 110, 114, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .lap-times {
+            margin-top: 30px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .lap-times h3 {
+            color: #e94560;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .lap-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 20px;
+            margin: 5px 0;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Courier New', monospace;
+        }
+
+        .lap-item span:first-child {
+            color: #888;
+        }
+
+        .finished {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 600px) {
+            .time {
+                font-size: 3rem;
+            }
+
+            .timer-display {
+                padding: 30px 20px;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 0.9rem;
+            }
+
+            .time-input input {
+                width: 60px;
+                padding: 10px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Digital Timer</h1>
+
+        <div class="mode-toggle">
+            <button class="mode-btn active" id="stopwatchMode">Stopwatch</button>
+            <button class="mode-btn" id="timerMode">Timer</button>
+        </div>
+
+        <div class="timer-display">
+            <div class="time-input" id="timeInput">
+                <div class="input-group">
+                    <input type="number" id="hoursInput" min="0" max="99" value="0" placeholder="00">
+                    <label>Hours</label>
+                </div>
+                <span>:</span>
+                <div class="input-group">
+                    <input type="number" id="minutesInput" min="0" max="59" value="5" placeholder="00">
+                    <label>Minutes</label>
+                </div>
+                <span>:</span>
+                <div class="input-group">
+                    <input type="number" id="secondsInput" min="0" max="59" value="0" placeholder="00">
+                    <label>Seconds</label>
+                </div>
+            </div>
+            <div class="time" id="display">00:00:00</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-start" id="startBtn">Start</button>
+            <button class="btn btn-pause" id="pauseBtn" disabled>Pause</button>
+            <button class="btn btn-reset" id="resetBtn">Reset</button>
+            <button class="btn btn-start" id="lapBtn" style="display: none;">Lap</button>
+        </div>
+
+        <div class="lap-times" id="lapTimes"></div>
+    </div>
+
+    <script>
+        // Timer state
+        let isRunning = false;
+        let isPaused = false;
+        let isTimerMode = false;
+        let intervalId = null;
+        let elapsedTime = 0;
+        let countdownTime = 0;
+        let laps = [];
+
+        // DOM elements
+        const display = document.getElementById('display');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const lapBtn = document.getElementById('lapBtn');
+        const stopwatchMode = document.getElementById('stopwatchMode');
+        const timerMode = document.getElementById('timerMode');
+        const timeInput = document.getElementById('timeInput');
+        const lapTimesContainer = document.getElementById('lapTimes');
+        const hoursInput = document.getElementById('hoursInput');
+        const minutesInput = document.getElementById('minutesInput');
+        const secondsInput = document.getElementById('secondsInput');
+
+        // Format time to HH:MM:SS
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+
+            return [
+                hours.toString().padStart(2, '0'),
+                minutes.toString().padStart(2, '0'),
+                seconds.toString().padStart(2, '0')
+            ].join(':');
+        }
+
+        // Update display
+        function updateDisplay(time) {
+            display.textContent = formatTime(time);
+        }
+
+        // Get countdown time from inputs
+        function getCountdownTime() {
+            const hours = parseInt(hoursInput.value) || 0;
+            const minutes = parseInt(minutesInput.value) || 0;
+            const seconds = parseInt(secondsInput.value) || 0;
+            return (hours * 3600 + minutes * 60 + seconds) * 1000;
+        }
+
+        // Start timer/stopwatch
+        function start() {
+            if (isTimerMode) {
+                if (!isPaused) {
+                    countdownTime = getCountdownTime();
+                    if (countdownTime <= 0) {
+                        alert('Please set a time greater than 0');
+                        return;
+                    }
+                }
+                timeInput.classList.remove('show');
+            }
+
+            isRunning = true;
+            isPaused = false;
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            lapBtn.style.display = isTimerMode ? 'none' : 'inline-block';
+            display.classList.remove('finished');
+
+            const startTime = Date.now() - (isTimerMode ? 0 : elapsedTime);
+
+            intervalId = setInterval(() => {
+                if (isTimerMode) {
+                    countdownTime -= 100;
+                    if (countdownTime <= 0) {
+                        countdownTime = 0;
+                        updateDisplay(0);
+                        timerFinished();
+                        return;
+                    }
+                    updateDisplay(countdownTime);
+                } else {
+                    elapsedTime = Date.now() - startTime;
+                    updateDisplay(elapsedTime);
+                }
+            }, 100);
+        }
+
+        // Pause timer/stopwatch
+        function pause() {
+            if (!isRunning) return;
+
+            clearInterval(intervalId);
+            isRunning = false;
+            isPaused = true;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            startBtn.textContent = 'Resume';
+        }
+
+        // Reset timer/stopwatch
+        function reset() {
+            clearInterval(intervalId);
+            isRunning = false;
+            isPaused = false;
+            elapsedTime = 0;
+            countdownTime = 0;
+            laps = [];
+
+            updateDisplay(0);
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            startBtn.textContent = 'Start';
+            lapBtn.style.display = 'none';
+            display.classList.remove('finished');
+            lapTimesContainer.innerHTML = '';
+
+            if (isTimerMode) {
+                timeInput.classList.add('show');
+            }
+        }
+
+        // Timer finished
+        function timerFinished() {
+            clearInterval(intervalId);
+            isRunning = false;
+            isPaused = false;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            startBtn.textContent = 'Start';
+            display.classList.add('finished');
+
+            // Play sound or vibrate if available
+            if ('vibrate' in navigator) {
+                navigator.vibrate([200, 100, 200, 100, 200]);
+            }
+
+            // Show alert
+            setTimeout(() => {
+                alert('Timer finished!');
+            }, 100);
+        }
+
+        // Record lap time
+        function recordLap() {
+            if (!isRunning || isTimerMode) return;
+
+            laps.push(elapsedTime);
+            renderLaps();
+        }
+
+        // Render lap times
+        function renderLaps() {
+            if (laps.length === 0) {
+                lapTimesContainer.innerHTML = '';
+                return;
+            }
+
+            let html = '<h3>Lap Times</h3>';
+            laps.forEach((lap, index) => {
+                const lapTime = index === 0 ? lap : lap - laps[index - 1];
+                html += `
+                    <div class="lap-item">
+                        <span>Lap ${index + 1}</span>
+                        <span>${formatTime(lapTime)}</span>
+                        <span>${formatTime(lap)}</span>
+                    </div>
+                `;
+            });
+            lapTimesContainer.innerHTML = html;
+        }
+
+        // Switch to stopwatch mode
+        function switchToStopwatch() {
+            if (isRunning) return;
+
+            isTimerMode = false;
+            stopwatchMode.classList.add('active');
+            timerMode.classList.remove('active');
+            timeInput.classList.remove('show');
+            reset();
+        }
+
+        // Switch to timer mode
+        function switchToTimer() {
+            if (isRunning) return;
+
+            isTimerMode = true;
+            timerMode.classList.add('active');
+            stopwatchMode.classList.remove('active');
+            timeInput.classList.add('show');
+            reset();
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', start);
+        pauseBtn.addEventListener('click', pause);
+        resetBtn.addEventListener('click', reset);
+        lapBtn.addEventListener('click', recordLap);
+        stopwatchMode.addEventListener('click', switchToStopwatch);
+        timerMode.addEventListener('click', switchToTimer);
+
+        // Input validation
+        [hoursInput, minutesInput, secondsInput].forEach(input => {
+            input.addEventListener('change', () => {
+                const max = parseInt(input.max);
+                const min = parseInt(input.min);
+                let value = parseInt(input.value) || 0;
+
+                if (value > max) value = max;
+                if (value < min) value = min;
+
+                input.value = value;
+            });
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (isRunning) {
+                    pause();
+                } else {
+                    start();
+                }
+            } else if (e.code === 'KeyR') {
+                reset();
+            } else if (e.code === 'KeyL' && !isTimerMode) {
+                recordLap();
+            }
+        });
+    </script>
+</body>
+</html>
